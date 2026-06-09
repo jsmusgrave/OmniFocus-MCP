@@ -228,6 +228,11 @@ function formatTasks(tasks: any[]): string {
       parts.push(`[children: ${task.childIds.join(', ')}]`);
     }
 
+    // Sequencing only matters for action groups (tasks with children).
+    if (task.sequential !== undefined && task.hasChildren) {
+      parts.push(task.sequential ? '[sequential]' : '[parallel]');
+    }
+
     // Metadata dates if requested
     if (task.creationDate) {
       parts.push(`[created: ${formatDate(task.creationDate)}]`);
@@ -259,8 +264,11 @@ function formatProjects(projects: any[]): string {
     const due = project.dueDate ? ` [due: ${formatDate(project.dueDate)}]` : '';
     const review = project.nextReviewDate ? ` [review: ${formatDate(project.nextReviewDate)}]` : '';
     const reviewInterval = project.reviewInterval ? ` [review every: ${project.reviewInterval}]` : '';
+    const sequencing = project.sequential !== undefined
+      ? (project.sequential ? ' [sequential]' : ' [parallel]')
+      : '';
 
-    let result = `P: ${flagged}${project.name}${status}${due}${review}${reviewInterval}${folder}${taskCount}`;
+    let result = `P: ${flagged}${project.name}${status}${due}${review}${reviewInterval}${sequencing}${folder}${taskCount}`;
 
     // Add note on a new line if present
     if (project.note) {
